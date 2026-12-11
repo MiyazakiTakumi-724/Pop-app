@@ -1,6 +1,6 @@
 # Pop 仕様書
 
-最終更新：2026-10-08
+最終更新：2026-12-11
 
 ## 1. 概要
 食べ物・商品などのレビューを気軽に投稿できる匿名投稿サイト。投稿（＝**ポップ**）は掲示板形式で新着順に並ぶ。
@@ -142,18 +142,16 @@ DBはRenderのPostgreSQL、画像はCloudinary。JavaはRenderがネイティブ
 - フロントとバックは並行開発。API仕様（[api.md](api.md)）を先に合意し、フロントはダミーデータで進める
 - Issueは使わない。担当は6章に従い、何をやるかは二人で口頭・チャットで合わせる
 
-**Git Flow（簡略版）**
+**GitHub Flow**
 
 | ブランチ | 役割 | 更新のしかた |
 |---|---|---|
-| `main` | 公開する安定版 | `develop`からのPRだけ。直接コミットしない |
-| `develop` | 開発の統合先。常に動く状態を保つ | `feature/*`からのPRだけ。直接コミットしない |
-| `feature/機能名` | 1つの作業ごとの作業ブランチ | `develop`から切り、`develop`へPR。マージしたら削除 |
+| `main` | 開発の統合先であり、常に動く状態を保つ安定版 | `feature/*`からのPRだけ。直接コミットしない |
+| `feature/機能名` | 1つの作業ごとの作業ブランチ | `main`から切り、`main`へPR。マージしたら削除 |
 
 - ブランチ名は英小文字とハイフン（例：`feature/list-page`）
-- 流れ：①`develop`を最新にして`feature/*`を切る → ②作業してコミット・push → ③`develop`向けにPRを出す → ④相方がレビューしてマージ → ⑤ブランチを削除
-- 区切り（動作確認が済んだとき、デプロイするとき）に、`develop`から`main`へPRを出してマージする
-- `release/*`と`hotfix/*`は作らない（二人で、公開前のため）。公開後に本番の緊急修正が必要になったら、`main`から`hotfix/*`を切って使う
+- 流れ：①`main`を最新にして`feature/*`を切る → ②作業してコミット・push → ③`main`向けにPRを出す → ④相方がレビューしてマージ → ⑤ブランチを削除
+- 緊急修正が必要なときも、同じく`main`から作業ブランチを切って`main`へPRを出す
 - PRの説明は短くてよい（何をしたかを1〜2行）。マージ前に、書いた人以外がレビューする
 
 **作業の順番**
@@ -165,7 +163,7 @@ DBはRenderのPostgreSQL、画像はCloudinary。JavaはRenderがネイティブ
 - **`static/`の扱い**：フロントのファイルは`server/src/main/resources/static/`に置いてある。itoはSpring Bootの土台を作るとき、`static/`を上書き・削除しない
 - **CSS**：各ページの骨組みができてから書く。それまでもHTMLには共通部品のクラス名（`header` `container` `logo` `btn` `btn-block` `input` `card` `tag` `text-sub` `link`）を付けておく。共通部品は`style.css`だけ、画面専用は`list.css` `post.css`など別ファイル（同じファイルを二人が編集してぶつからないため）
 - **共通JS**：API呼び出しと整形は`js/api.js` `js/common.js`にまとめる（takumi）。最初から全部は作らず、各画面と一緒に必要な分だけ作る。`USE_MOCK`がtrueの間は、api.mdのレスポンス例と同じ形のダミーデータで動く。タグの整形（`normalizeTag`）はここの1つを使う
-- **共通JSの受け渡し**：itoの送信処理が使う`createPop` `getTags` `normalizeTag`は、itoがその作業に入るまでに`develop`に入れる（takumi）
+- **共通JSの受け渡し**：itoの送信処理が使う`createPop` `getTags` `normalizeTag`は、itoがその作業に入るまでに`main`に入れる（takumi）
 - **ユーザーが入力した文字の表示**：`textContent`を使い、`innerHTML`に入れない（匿名で誰でも書き込めるため）
 - **秘密情報**：DBのパスワード、Cloudinaryのキーなどはコミットしない。環境変数で渡し、READMEには変数名だけを書く
 - **API仕様の変更**：PRで出し、二人で合意してから実装を直す
