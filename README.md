@@ -43,6 +43,6 @@ VS Codeの拡張機能 **Live Server** で、確認したいHTMLを右クリッ�
 
 ## 開発の進め方
 - 担当は [docs/spec.md](docs/spec.md) の6章に従う（Issueは使わない）
-- Git Flow（簡略版）：`feature/*` を `develop` から切り、`develop` へPR。区切りで `develop` から `main` へPR
-- `main` と `develop` へ直接pushしない。相手にレビューしてもらってからマージする
+- GitHub Flow：`feature/*` を `main` から切り、`main` へPR
+- `main` へ直接pushしない。相手にレビューしてもらってからマージする
 - 詳しくは [docs/spec.md](docs/spec.md) の10章
