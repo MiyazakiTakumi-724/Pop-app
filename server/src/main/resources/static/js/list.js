@@ -1,11 +1,20 @@
 let filterTags = [];
 let clearBtn = document.getElementById("clearTagBtn");
 let tagInput = document.getElementById("filterTagInput");
+let loadMoreBtn = document.getElementById("loadMoreBtn");
+
+let currentPage = 0;
+const PAGE_SIZE = 6
 
 clearBtn.addEventListener("click", function () {
     filterTags = [];
     renderFilterTags();
 })
+
+loadMoreBtn.addEventListener("click", function () {
+    currentPage++;
+    appendCards();
+});
 
 tagInput.addEventListener("keydown", function (event) {
     if (event.key !== "Enter") return;
@@ -47,52 +56,64 @@ renderFilterTags();
 function renderCards() {
     let timeline = document.getElementById("timeline");
     timeline.textContent = "";
+    currentPage = 0;
+    appendCards();
+}
 
-    let result = getPops({ tags: filterTags });
+function appendCards() {
+    let timeline = document.getElementById("timeline");
 
-    // 1件もなければ、メッセージを出して終わる
-    if (result.items.length === 0) {
-        timeline.textContent = "条件に合うポップはありません";
+    let result = getPops({ tags: filterTags, page: currentPage, size: PAGE_SIZE });
+
+    // 1ページ目に1件もなければ、メッセージを出して終わる
+    if (currentPage === 0 && result.items.length === 0) {
+        timeline.textContent = "条件に合うポップはありません"
+        loadMoreBtn.hidden = true;
         return;
     }
 
     result.items.forEach(function (pop) {
-
-        // ポップをいれるdiv
-        let card = document.createElement("div");
-        card.className = "card";
-
-        // 画像（まだいれない）
-        let thumb = document.createElement("div");
-        thumb.textContent = "画像1 / " + pop.imageCount;
-
-        // タイトル
-        let title = document.createElement("h2");
-        title.textContent = pop.title;
-
-        // タグ
-        let tags = document.createElement("p");
-        tags.className = "text-sub";
-        let shown = pop.tags.slice(0, 3).map(function (t) {
-            return "#" + t;
-        }).join(" ");
-        if (pop.tags.length > 3) {
-            shown = shown + " +" + (pop.tags.length - 3);
-        }
-        tags.textContent = shown;
-
-        // 投稿日時
-        let date = document.createElement("p");
-        date.className = "text-sub";
-        date.textContent = formatTimeAgo(pop.createdAt);
-
-        // divに挿入
-        card.appendChild(thumb);
-        card.appendChild(title);
-        card.appendChild(tags);
-        card.appendChild(date);
-
         // 画面に挿入
-        timeline.appendChild(card);
+        timeline.appendChild(createCard(pop));
     });
+
+    // 次のページがあるときだけ「もっと見る」ボタンを出す（ない時は隠す）
+    loadMoreBtn.hidden = !result.hasNext;
+}
+
+// ポップ1件分のカードを作って返す
+function createCard(pop) {
+    let card = document.createElement("div");
+    card.className = "card";
+
+    // 画像（まだいれない）
+    let thumb = document.createElement("div");
+    thumb.textContent = "画像1 / " + pop.imageCount;
+
+    // タイトル
+    let title = document.createElement("h2");
+    title.textContent = pop.title;
+
+    // タグ
+    let tags = document.createElement("p");
+    tags.className = "text-sub";
+    let shown = pop.tags.slice(0, 3).map(function (t) {
+        return "#" + t;
+    }).join(" ");
+    if (pop.tags.length > 3) {
+        shown = shown + " +" + (pop.tags.length - 3);
+    }
+    tags.textContent = shown;
+
+    // 投稿日時
+    let date = document.createElement("p");
+    date.className = "text-sub";
+    date.textContent = formatTimeAgo(pop.createdAt);
+
+    // divに挿入
+    card.appendChild(thumb);
+    card.appendChild(title);
+    card.appendChild(tags);
+    card.appendChild(date);
+    return card;
 }
