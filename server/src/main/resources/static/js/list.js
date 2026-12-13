@@ -2,6 +2,7 @@ let filterTags = [];
 let clearBtn = document.getElementById("clearTagBtn");
 let tagInput = document.getElementById("filterTagInput");
 let loadMoreBtn = document.getElementById("loadMoreBtn");
+let detailModal = document.getElementById("detailModal");
 
 let currentPage = 0;
 const PAGE_SIZE = 6
@@ -115,5 +116,93 @@ function createCard(pop) {
     card.appendChild(title);
     card.appendChild(tags);
     card.appendChild(date);
+
+    // カードを押すと詳細モーダルが開く
+    card.addEventListener("click", function () {
+        openDetail(pop.id);
+    });
+
     return card;
+}
+
+// モーダルが閉じたらURLから?pop=...を消す
+detailModal.addEventListener("close", function () {
+    let url = new URL(location.href);
+    if (url.searchParams.has("pop")) {
+        url.searchParams.delete("pop");
+        history.replaceState(null, "", url)
+    }
+})
+
+function openDetail(id) {
+    let pop = getPopById(id);
+    if (!pop) return;
+
+    // 画像（今は文字で置き換え）
+    let imagesArea = document.getElementById("detailImages");
+    imagesArea.textContent = "";
+    pop.imageUrls.forEach(function (url, index) {
+        let img = document.createElement("div");
+        img.textContent = "画像 " + (index + 1) + " / " + pop.imageUrls.length;
+        imagesArea.appendChild(img);
+    });
+
+    // タイトル・タグ・投稿日時
+    document.getElementById("detailTitle").textContent = pop.title;
+    document.getElementById("detailTags").textContent = pop.tags.map(function (t) { return "#" + t; }).join(" ");
+    document.getElementById("detailDate").textContent = formatTimeAgo(pop.createdAt);
+
+    // 住所（空なら隠す）
+    let addressEl = document.getElementById("detailAddress");
+    addressEl.textContent = pop.address;
+    addressEl.hidden = pop.address === "";
+
+    // 本文（空なら隠す）
+    let contentEl = document.getElementById("detailContent");
+    contentEl.textContent = pop.content;
+    contentEl.hidden = pop.content === "";
+
+    // URLに?pop=IDを付ける
+    let url = new URL(location.href);
+    if (url.searchParams.get("pop") !== String(id)) {
+        url.searchParams.set("pop", id);
+        history.pushState(null, "", url);
+    }
+
+    if (!detailModal.open) {
+        detailModal.showModal();
+    }
+}
+
+// 今のURLに合わせてモーダルを開閉する
+function syncDetailFromUrl() {
+    let url = new URL(location.href);
+    let popId = url.searchParams.get("pop");
+    if (popId) {
+        openDetail(Number(popId));
+    } else if (detailModal.open) {
+        detailModal.close();
+    }
+}
+
+// ブラウザの「戻る」「進む」が押されたときに合わせる
+window.addEventListener("popstate", syncDetailFromUrl);
+
+// ページが開いた直後にURLをチェックする
+syncDetailFromUrl();
+
+// safariなどclosedby未対応ブラウザ向けの背景クリック対応
+if (!("closedBy" in HTMLDialogElement.prototype)) {
+    detailModal.addEventListener("click", function (event) {
+        if (event.target !== detailModal) return;
+        let rect = detailModal.getBoundingClientRect();
+        let isInside =
+            event.clientY >= rect.top &&
+            event.clientY <= rect.bottom &&
+            event.clientX >= rect.left &&
+            event.clientX <= rect.right;
+        if (!isInside) {
+            detailModal.close();
+        }
+    });
 }
