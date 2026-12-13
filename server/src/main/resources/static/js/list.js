@@ -173,3 +173,20 @@ function openDetail(id) {
         detailModal.showModal();
     }
 }
+
+// 今のURLに合わせてモーダルを開閉する
+function syncDetailFromUrl() {
+    let url = new URL(location.href);
+    let popId = url.searchParams.get("pop");
+    if (popId) {
+        openDetail(Number(popId));
+    } else if (detailModal.open) {
+        detailModal.close();
+    }
+}
+
+// ブラウザの「戻る」「進む」が押されたときに合わせる
+window.addEventListener("popstate", syncDetailFromUrl);
+
+// ページが開いた直後にURLをチェックする
+syncDetailFromUrl();
