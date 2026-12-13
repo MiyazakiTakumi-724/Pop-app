@@ -125,6 +125,15 @@ function createCard(pop) {
     return card;
 }
 
+// モーダルが閉じたらURLから?pop=...を消す
+detailModal.addEventListener("close", function () {
+    let url = new URL(location.href);
+    if (url.searchParams.has("pop")) {
+        url.searchParams.delete("pop");
+        history.replaceState(null, "", url)
+    }
+})
+
 function openDetail(id) {
     let pop = getPopById(id);
     if (!pop) return;
@@ -153,5 +162,14 @@ function openDetail(id) {
     contentEl.textContent = pop.content;
     contentEl.hidden = pop.content === "";
 
-    detailModal.showModal();
+    // URLに?pop=IDを付ける
+    let url = new URL(location.href);
+    if (url.searchParams.get("pop") !== String(id)) {
+        url.searchParams.set("pop", id);
+        history.pushState(null, "", url);
+    }
+
+    if (!detailModal.open) {
+        detailModal.showModal();
+    }
 }
