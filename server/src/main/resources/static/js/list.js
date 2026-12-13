@@ -190,3 +190,19 @@ window.addEventListener("popstate", syncDetailFromUrl);
 
 // ページが開いた直後にURLをチェックする
 syncDetailFromUrl();
+
+// safariなどclosedby未対応ブラウザ向けの背景クリック対応
+if (!("closedBy" in HTMLDialogElement.prototype)) {
+    detailModal.addEventListener("click", function (event) {
+        if (event.target !== detailModal) return;
+        let rect = detailModal.getBoundingClientRect();
+        let isInside =
+            event.clientY >= rect.top &&
+            event.clientY <= rect.bottom &&
+            event.clientX >= rect.left &&
+            event.clientX <= rect.right;
+        if (!isInside) {
+            detailModal.close();
+        }
+    });
+}
